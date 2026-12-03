@@ -1,0 +1,57 @@
+[2026-12-03 13:04:43,842] torch.distributed.elastic.multiprocessing.redirects: [WARNING] NOTE: Redirects are currently not supported in Windows or MacOs.
+Using the latest cached version of the dataset since roneneldan/TinyStories couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'default' at ~/.cache/huggingface/datasets/roneneldan___tiny_stories/default/0.0.0/f54c09fd23315a6f9c86f9dc80f725de7d8f9c64 (last modified on Thu Dec  3 12:58:19 2026).
+Using the latest cached version of the dataset since roneneldan/TinyStories couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Using the latest cached version of the dataset since roneneldan/TinyStories couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Using the latest cached version of the dataset since roneneldan/TinyStories couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'default' at ~/.cache/huggingface/datasets/roneneldan___tiny_stories/default/0.0.0/f54c09fd23315a6f9c86f9dc80f725de7d8f9c64 (last modified on Thu Dec  3 12:58:19 2026).
+Found the latest cached dataset configuration 'default' at ~/.cache/huggingface/datasets/roneneldan___tiny_stories/default/0.0.0/f54c09fd23315a6f9c86f9dc80f725de7d8f9c64 (last modified on Thu Dec  3 12:58:19 2026).
+Found the latest cached dataset configuration 'default' at ~/.cache/huggingface/datasets/roneneldan___tiny_stories/default/0.0.0/f54c09fd23315a6f9c86f9dc80f725de7d8f9c64 (last modified on Thu Dec  3 12:58:19 2026).
+Using the latest cached version of the dataset since roneneldan/TinyStories couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Using the latest cached version of the dataset since roneneldan/TinyStories couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'default' at ~/.cache/huggingface/datasets/roneneldan___tiny_stories/default/0.0.0/f54c09fd23315a6f9c86f9dc80f725de7d8f9c64 (last modified on Thu Dec  3 12:58:19 2026).
+Found the latest cached dataset configuration 'default' at ~/.cache/huggingface/datasets/roneneldan___tiny_stories/default/0.0.0/f54c09fd23315a6f9c86f9dc80f725de7d8f9c64 (last modified on Thu Dec  3 12:58:19 2026).
+Using the latest cached version of the dataset since roneneldan/TinyStories couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Using the latest cached version of the dataset since roneneldan/TinyStories couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'default' at ~/.cache/huggingface/datasets/roneneldan___tiny_stories/default/0.0.0/f54c09fd23315a6f9c86f9dc80f725de7d8f9c64 (last modified on Thu Dec  3 12:58:19 2026).
+Found the latest cached dataset configuration 'default' at ~/.cache/huggingface/datasets/roneneldan___tiny_stories/default/0.0.0/f54c09fd23315a6f9c86f9dc80f725de7d8f9c64 (last modified on Thu Dec  3 12:58:19 2026).
+rank 0: Creating tokenizer
+rank 0: Broadcasting tokenizer to all ranks
+hf_transfer is not installed. Falling back to standard Hugging Face download.
+Downloading SafeTensors files...
+Returning existing local_dir `hf_model_safetensors` as remote repo cannot be accessed in `snapshot_download` (Cannot reach https://huggingface.co/api/models/HuggingFaceTB/SmolLM-360M-Instruct/revision/main: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.).
+SafeTensors files downloaded successfully! ✅
+rank 0: Creating model config
+init dataloader time: 0.40s
+rank 0: Broadcasting model_config to all ranks
+rank 2: Initializing model meta device
+rank 0: Warning: Checkpoint has 290 layers but model only has 19 layers.
+rank 2: Warning: Checkpoint has 290 layers but model only has 19 layers.
+rank 5: Warning: Checkpoint has 290 layers but model only has 19 layers.
+rank 1: Warning: Checkpoint has 290 layers but model only has 19 layers.
+rank 6: Warning: Checkpoint has 290 layers but model only has 19 layers.
+rank 7: Warning: Checkpoint has 290 layers but model only has 19 layers.
+rank 4: Warning: Checkpoint has 290 layers but model only has 19 layers.
+rank 3: Warning: Checkpoint has 290 layers but model only has 19 layers.
+init model parallel time: 0.88s
+Number of parameters: 133.09M
+[rank 2] Step: 1     | Loss: 10.9236 | Global batch size:  512.00 | Tokens/s:  387.19 | Tokens/s/GPU:   48.40 | Tokens:  512.00 | MFU:  0.00% | Memory usage:   0.00GB
+[rank 2] Step: 2     | Loss: 10.3766 | Global batch size:  512.00 | Tokens/s:  259.82 | Tokens/s/GPU:   32.48 | Tokens:   1.02K | MFU:  0.00% | Memory usage:   0.00GB
+[rank 2] Step: 3     | Loss: 9.8333 | Global batch size:  512.00 | Tokens/s:  310.70 | Tokens/s/GPU:   38.84 | Tokens:   1.54K | MFU:  0.00% | Memory usage:   0.00GB
+[rank 2] Step: 4     | Loss: 9.1715 | Global batch size:  512.00 | Tokens/s:  300.61 | Tokens/s/GPU:   37.58 | Tokens:   2.05K | MFU:  0.00% | Memory usage:   0.00GB
+[rank 2] Step: 5     | Loss: 8.4658 | Global batch size:  512.00 | Tokens/s:  308.30 | Tokens/s/GPU:   38.54 | Tokens:   2.56K | MFU:  0.00% | Memory usage:   0.00GB
+[rank 2] Step: 6     | Loss: 8.1012 | Global batch size:  512.00 | Tokens/s:  305.59 | Tokens/s/GPU:   38.20 | Tokens:   3.07K | MFU:  0.00% | Memory usage:   0.00GB
+[rank 2] Step: 7     | Loss: 7.6420 | Global batch size:  512.00 | Tokens/s:  306.38 | Tokens/s/GPU:   38.30 | Tokens:   3.58K | MFU:  0.00% | Memory usage:   0.00GB
+[rank 2] Step: 8     | Loss: 7.6106 | Global batch size:  512.00 | Tokens/s:  300.30 | Tokens/s/GPU:   37.54 | Tokens:   4.10K | MFU:  0.00% | Memory usage:   0.00GB
+[rank 2] Step: 9     | Loss: 7.0554 | Global batch size:  512.00 | Tokens/s:  314.17 | Tokens/s/GPU:   39.27 | Tokens:   4.61K | MFU:  0.00% | Memory usage:   0.00GB
+[rank 2] Step: 10    | Loss: 6.8752 | Global batch size:  512.00 | Tokens/s:  311.08 | Tokens/s/GPU:   38.88 | Tokens:   5.12K | MFU:  0.00% | Memory usage:   0.00GB
+[rank 2] Step: 11    | Loss: 6.8396 | Global batch size:  512.00 | Tokens/s:  305.98 | Tokens/s/GPU:   38.25 | Tokens:   5.63K | MFU:  0.00% | Memory usage:   0.00GB
+[rank 2] Step: 12    | Loss: 6.7798 | Global batch size:  512.00 | Tokens/s:  311.82 | Tokens/s/GPU:   38.98 | Tokens:   6.14K | MFU:  0.00% | Memory usage:   0.00GB
+[rank 2] Step: 13    | Loss: 6.2289 | Global batch size:  512.00 | Tokens/s:  305.03 | Tokens/s/GPU:   38.13 | Tokens:   6.66K | MFU:  0.00% | Memory usage:   0.00GB
+[rank 2] Step: 14    | Loss: 6.5700 | Global batch size:  512.00 | Tokens/s:  309.16 | Tokens/s/GPU:   38.64 | Tokens:   7.17K | MFU:  0.00% | Memory usage:   0.00GB
+[rank 2] Step: 15    | Loss: 5.7728 | Global batch size:  512.00 | Tokens/s:  305.05 | Tokens/s/GPU:   38.13 | Tokens:   7.68K | MFU:  0.00% | Memory usage:   0.00GB
+[rank 2] Step: 16    | Loss: 5.9876 | Global batch size:  512.00 | Tokens/s:  306.07 | Tokens/s/GPU:   38.26 | Tokens:   8.19K | MFU:  0.00% | Memory usage:   0.00GB
+[rank 2] Step: 17    | Loss: 6.2306 | Global batch size:  512.00 | Tokens/s:  310.25 | Tokens/s/GPU:   38.78 | Tokens:   8.70K | MFU:  0.00% | Memory usage:   0.00GB
+[rank 2] Step: 18    | Loss: 6.7832 | Global batch size:  512.00 | Tokens/s:  311.87 | Tokens/s/GPU:   38.98 | Tokens:   9.22K | MFU:  0.00% | Memory usage:   0.00GB
+[rank 2] Step: 19    | Loss: 6.5348 | Global batch size:  512.00 | Tokens/s:  301.85 | Tokens/s/GPU:   37.73 | Tokens:   9.73K | MFU:  0.00% | Memory usage:   0.00GB
+[rank 2] Step: 20    | Loss: 6.5868 | Global batch size:  512.00 | Tokens/s:  306.75 | Tokens/s/GPU:   38.34 | Tokens:  10.24K | MFU:  0.00% | Memory usage:   0.00GB

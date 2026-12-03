@@ -1,0 +1,37 @@
+[2026-12-03 13:06:11,592] torch.distributed.elastic.multiprocessing.redirects: [WARNING] NOTE: Redirects are currently not supported in Windows or MacOs.
+Using the latest cached version of the dataset since roneneldan/TinyStories couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'default' at ~/.cache/huggingface/datasets/roneneldan___tiny_stories/default/0.0.0/f54c09fd23315a6f9c86f9dc80f725de7d8f9c64 (last modified on Thu Dec  3 12:58:19 2026).
+rank 0: Creating tokenizer
+rank 0: Broadcasting tokenizer to all ranks
+hf_transfer is not installed. Falling back to standard Hugging Face download.
+Downloading SafeTensors files...
+Returning existing local_dir `hf_model_safetensors` as remote repo cannot be accessed in `snapshot_download` (Cannot reach https://huggingface.co/api/models/HuggingFaceTB/SmolLM-360M-Instruct/revision/main: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.).
+SafeTensors files downloaded successfully! ✅
+init dataloader time: 0.13s
+Tokens per step: 512.00
+rank 0: Creating model config
+rank 0: Broadcasting model_config to all ranks
+rank 0: Initializing model meta device
+rank 0: Warning: Checkpoint has 290 layers but model only has 38 layers.
+init model parallel time: 1.04s
+Number of parameters: 133.09M
+[rank 0] Step: 1     | Loss: 10.9537 | Global batch size:  512.00 | Tokens/s:  535.37 | Tokens/s/GPU:  535.37 | Tokens:  512.00 | MFU:  0.04% | Memory usage:   0.00GB
+[rank 0] Step: 2     | Loss: 10.5285 | Global batch size:  512.00 | Tokens/s:  620.57 | Tokens/s/GPU:  620.57 | Tokens:   1.02K | MFU:  0.05% | Memory usage:   0.00GB
+[rank 0] Step: 3     | Loss: 10.0294 | Global batch size:  512.00 | Tokens/s:  624.26 | Tokens/s/GPU:  624.26 | Tokens:   1.54K | MFU:  0.05% | Memory usage:   0.00GB
+[rank 0] Step: 4     | Loss: 9.4000 | Global batch size:  512.00 | Tokens/s:  620.11 | Tokens/s/GPU:  620.11 | Tokens:   2.05K | MFU:  0.05% | Memory usage:   0.00GB
+[rank 0] Step: 5     | Loss: 8.6935 | Global batch size:  512.00 | Tokens/s:  619.46 | Tokens/s/GPU:  619.46 | Tokens:   2.56K | MFU:  0.05% | Memory usage:   0.00GB
+[rank 0] Step: 6     | Loss: 8.0369 | Global batch size:  512.00 | Tokens/s:  625.27 | Tokens/s/GPU:  625.27 | Tokens:   3.07K | MFU:  0.05% | Memory usage:   0.00GB
+[rank 0] Step: 7     | Loss: 7.6505 | Global batch size:  512.00 | Tokens/s:  626.04 | Tokens/s/GPU:  626.04 | Tokens:   3.58K | MFU:  0.05% | Memory usage:   0.00GB
+[rank 0] Step: 8     | Loss: 7.6851 | Global batch size:  512.00 | Tokens/s:  624.80 | Tokens/s/GPU:  624.80 | Tokens:   4.10K | MFU:  0.05% | Memory usage:   0.00GB
+[rank 0] Step: 9     | Loss: 7.0757 | Global batch size:  512.00 | Tokens/s:  626.50 | Tokens/s/GPU:  626.50 | Tokens:   4.61K | MFU:  0.05% | Memory usage:   0.00GB
+[rank 0] Step: 10    | Loss: 6.8812 | Global batch size:  512.00 | Tokens/s:  622.57 | Tokens/s/GPU:  622.57 | Tokens:   5.12K | MFU:  0.05% | Memory usage:   0.00GB
+[rank 0] Step: 11    | Loss: 6.8718 | Global batch size:  512.00 | Tokens/s:  623.49 | Tokens/s/GPU:  623.49 | Tokens:   5.63K | MFU:  0.05% | Memory usage:   0.00GB
+[rank 0] Step: 12    | Loss: 6.7645 | Global batch size:  512.00 | Tokens/s:  625.94 | Tokens/s/GPU:  625.94 | Tokens:   6.14K | MFU:  0.05% | Memory usage:   0.00GB
+[rank 0] Step: 13    | Loss: 6.3095 | Global batch size:  512.00 | Tokens/s:  615.95 | Tokens/s/GPU:  615.95 | Tokens:   6.66K | MFU:  0.05% | Memory usage:   0.00GB
+[rank 0] Step: 14    | Loss: 6.6108 | Global batch size:  512.00 | Tokens/s:  614.76 | Tokens/s/GPU:  614.76 | Tokens:   7.17K | MFU:  0.05% | Memory usage:   0.00GB
+[rank 0] Step: 15    | Loss: 5.7996 | Global batch size:  512.00 | Tokens/s:  605.81 | Tokens/s/GPU:  605.81 | Tokens:   7.68K | MFU:  0.05% | Memory usage:   0.00GB
+[rank 0] Step: 16    | Loss: 6.0347 | Global batch size:  512.00 | Tokens/s:  607.32 | Tokens/s/GPU:  607.32 | Tokens:   8.19K | MFU:  0.05% | Memory usage:   0.00GB
+[rank 0] Step: 17    | Loss: 6.3071 | Global batch size:  512.00 | Tokens/s:  633.68 | Tokens/s/GPU:  633.68 | Tokens:   8.70K | MFU:  0.05% | Memory usage:   0.00GB
+[rank 0] Step: 18    | Loss: 6.7830 | Global batch size:  512.00 | Tokens/s:  614.92 | Tokens/s/GPU:  614.92 | Tokens:   9.22K | MFU:  0.05% | Memory usage:   0.00GB
+[rank 0] Step: 19    | Loss: 6.5367 | Global batch size:  512.00 | Tokens/s:  620.46 | Tokens/s/GPU:  620.46 | Tokens:   9.73K | MFU:  0.05% | Memory usage:   0.00GB
+[rank 0] Step: 20    | Loss: 6.6195 | Global batch size:  512.00 | Tokens/s:  615.62 | Tokens/s/GPU:  615.62 | Tokens:  10.24K | MFU:  0.05% | Memory usage:   0.00GB

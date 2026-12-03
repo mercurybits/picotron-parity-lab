@@ -1,0 +1,18 @@
+[2026-12-03 14:01:55,913] torch.distributed.elastic.multiprocessing.redirects: [WARNING] NOTE: Redirects are currently not supported in Windows or MacOs.
+Using the latest cached version of the dataset since roneneldan/TinyStories couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'default' at ~/.cache/huggingface/datasets/roneneldan___tiny_stories/default/0.0.0/f54c09fd23315a6f9c86f9dc80f725de7d8f9c64 (last modified on Thu Dec  3 12:58:19 2026).
+rank 0: Creating tokenizer
+rank 0: Broadcasting tokenizer to all ranks
+hf_transfer is not installed. Falling back to standard Hugging Face download.
+Downloading SafeTensors files...
+Returning existing local_dir `hf_model_safetensors` as remote repo cannot be accessed in `snapshot_download` (Cannot reach https://huggingface.co/api/models/HuggingFaceTB/SmolLM-360M-Instruct/revision/main: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.).
+SafeTensors files downloaded successfully! ✅
+init dataloader time: 0.14s
+Tokens per step: 512.00
+rank 0: Creating model config
+rank 0: Broadcasting model_config to all ranks
+rank 0: Initializing model meta device
+rank 0: Warning: Checkpoint has 290 layers but model only has 38 layers.
+init model parallel time: 1.02s
+Number of parameters: 133.09M
+[rank 0] Step: 1     | Loss: 11.0231 | Global batch size:  512.00 | Tokens/s:  392.98 | Tokens/s/GPU:  392.98 | Tokens:  512.00 | MFU:  0.03% | Memory usage:   0.00GB

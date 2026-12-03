@@ -1,0 +1,52 @@
+From 7b53ecfe90e67c69f7c95fe7d6b3db69240f9134 Mon Sep 17 00:00:00 2001
+From: lab <lab@localhost>
+Date: Thu, 3 Dec 2026 14:02:58 +0900
+Subject: [PATCH 7/8] lab: optional per-parameter gradient dump after step 1
+ (not for upstream)
+
+---
+ lab_instrument.py | 7 ++++---
+ train.py          | 2 ++
+ 2 files changed, 6 insertions(+), 3 deletions(-)
+
+diff --git a/lab_instrument.py b/lab_instrument.py
+index b278a77..92562dc 100644
+--- a/lab_instrument.py
++++ b/lab_instrument.py
+@@ -72,7 +72,7 @@ def now():
+     return time.perf_counter()
+ 
+ 
+-def dump_init(model, rank):
++def dump_init(model, rank, tag="init"):
+     """Per-parameter shape and statistics right after initialisation (local shard on this rank)."""
+     if not enabled():
+         return
+@@ -80,8 +80,9 @@ def dump_init(model, rank):
+     for name, p in model.named_parameters():
+         t = p.detach().float()
+         rows.append({"name": name, "shape": list(t.shape), "std": t.std().item(), "absmax": t.abs().max().item(),
+-                     "sumsq": (t * t).sum().item(), "first": t.flatten()[:4].tolist()})
+-    with open(os.path.join(METRICS_DIR, f"init_rank{rank}.json"), "w") as f:
++                     "sumsq": (t * t).sum().item(), "first": t.flatten()[:4].tolist(),
++                     "grad_sumsq": (p.grad.float() ** 2).sum().item() if p.grad is not None else None})
++    with open(os.path.join(METRICS_DIR, f"{tag}_rank{rank}.json"), "w") as f:
+         json.dump(rows, f, indent=0)
+ 
+ 
+diff --git a/train.py b/train.py
+index df4e35e..64b08c9 100644
+--- a/train.py
++++ b/train.py
+@@ -247,6 +247,8 @@ if __name__ == "__main__":
+             
+         loss = average_loss_across_dp_cp_ranks(loss, device)
+         
++        if step == 0 and os.getenv("LAB_DUMP_STEP1"):
++            LI.dump_init(model, pgm.process_group_manager.global_rank, tag="grad1")
+         optimizer.step()
+         trained_tokens += tokens_per_step
+         step += 1
+-- 
+2.41.0
+

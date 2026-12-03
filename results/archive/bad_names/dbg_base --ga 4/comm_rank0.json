@@ -1,0 +1,14 @@
+{
+ "rank": 0,
+ "dp_rank": 0,
+ "tp_rank": 0,
+ "pp_rank": 0,
+ "cp_rank": 0,
+ "steps": 1,
+ "ops": {
+  "all_reduce": {
+   "calls": 1,
+   "bytes": 4
+  }
+ }
+}

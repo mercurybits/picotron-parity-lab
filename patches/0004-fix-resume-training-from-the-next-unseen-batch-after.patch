@@ -1,0 +1,35 @@
+From 27f0a6905b587bbbca253e5dbeec9fdb4f136067 Mon Sep 17 00:00:00 2001
+From: Irving Qiu <59196628+mercurybits@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 23:37:41 +0900
+Subject: [PATCH 4/8] fix: resume training from the next unseen batch after
+ loading a checkpoint
+
+load_checkpoint restores weights, optimizer state and the step counter, but the
+data loader restarts from the first batch, so a resumed run trains on the
+start of the dataset again. Skip the micro-batches already consumed.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+(cherry picked from commit 9beee3510c8dd6f6a2caaea83b036fbfc9308791)
+---
+ train.py | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/train.py b/train.py
+index f2e2a91..a0e5a68 100644
+--- a/train.py
++++ b/train.py
+@@ -219,6 +219,11 @@ if __name__ == "__main__":
+     trained_tokens, step = 0, 0
+     if config["checkpoint"]["load_path"]:
+         step, trained_tokens = checkpoint_manager.load_checkpoint(model, optimizer, config["checkpoint"]["load_path"])
++        # The data loader keeps its own position and it is not part of the checkpoint. Skip the
++        # micro-batches consumed before the checkpoint so the resumed run continues with the next
++        # unseen batch instead of replaying the start of the dataset.
++        for _ in range(step * data_loader.grad_acc_steps):
++            next(data_loader)
+     
+     dist.barrier()
+     LI.reset()
+-- 
+2.41.0
+

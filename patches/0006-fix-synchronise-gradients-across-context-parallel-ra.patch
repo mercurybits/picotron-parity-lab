@@ -1,0 +1,35 @@
+From a920d98c14dba3cb8c839794d6ed16f5f7129959 Mon Sep 17 00:00:00 2001
+From: Irving Qiu <59196628+mercurybits@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 23:37:41 +0900
+Subject: [PATCH 6/8] fix: synchronise gradients across context-parallel ranks
+ when dp_size == 1
+
+DataParallelBucket averages gradients over the cp_dp group, but train.py only
+wrapped the model when dp_size > 1. With cp_size > 1 and dp_size == 1 each CP
+rank stepped with its own partial gradient and the replicas diverged
+(checkpoint saving also expects model.module whenever cp_dp_world_size > 1).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+(cherry picked from commit 33d78540420aabdb25ec6f87310c909620676f5a)
+---
+ train.py | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/train.py b/train.py
+index a0e5a68..df4e35e 100644
+--- a/train.py
++++ b/train.py
+@@ -194,7 +194,9 @@ if __name__ == "__main__":
+ 
+     model.to(dtype).to(device)
+     
+-    if pgm.process_group_manager.dp_world_size > 1:
++    # Gradients must be averaged over data- and context-parallel ranks; wrapping only when dp > 1
++    # left context-parallel ranks (cp > 1, dp == 1) updating with their own partial gradients.
++    if pgm.process_group_manager.cp_dp_world_size > 1:
+         model = DataParallelBucket(model)
+     
+     print(f"init model parallel time: {time.time()-start_time:.2f}s", is_print_rank=is_wandb_rank)
+-- 
+2.41.0
+

@@ -1,0 +1,6 @@
+third_party/
+results/runs/*/ckpt/
+results/runs/*/stdout.log
+__pycache__/
+.DS_Store
+results/archive/old_patches/

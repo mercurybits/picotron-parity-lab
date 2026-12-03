@@ -1,0 +1,10 @@
+{"step": 11, "loss": 6.081463813781738, "loss_repr": "6.081463813781738", "step_time_s": 0.8429770469665527, "trained_tokens": 5632}
+{"step": 12, "loss": 5.596494674682617, "loss_repr": "5.596494674682617", "step_time_s": 0.8147909641265869, "trained_tokens": 6144}
+{"step": 13, "loss": 5.74155855178833, "loss_repr": "5.74155855178833", "step_time_s": 0.8078930377960205, "trained_tokens": 6656}
+{"step": 14, "loss": 5.365976333618164, "loss_repr": "5.365976333618164", "step_time_s": 0.8392059803009033, "trained_tokens": 7168}
+{"step": 15, "loss": 5.3964314460754395, "loss_repr": "5.3964314460754395", "step_time_s": 0.8313422203063965, "trained_tokens": 7680}
+{"step": 16, "loss": 5.098032474517822, "loss_repr": "5.098032474517822", "step_time_s": 0.8174028396606445, "trained_tokens": 8192}
+{"step": 17, "loss": 5.048033237457275, "loss_repr": "5.048033237457275", "step_time_s": 0.8181989192962646, "trained_tokens": 8704}
+{"step": 18, "loss": 5.219846725463867, "loss_repr": "5.219846725463867", "step_time_s": 0.818932056427002, "trained_tokens": 9216}
+{"step": 19, "loss": 4.947166919708252, "loss_repr": "4.947166919708252", "step_time_s": 0.8292641639709473, "trained_tokens": 9728}
+{"step": 20, "loss": 4.886355400085449, "loss_repr": "4.886355400085449", "step_time_s": 0.814655065536499, "trained_tokens": 10240}

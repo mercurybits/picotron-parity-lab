@@ -1,0 +1,6 @@
+[
+ {"label": "1 process, original code", "continuous": "e2_orig_1p_cont", "resumed": "e2_orig_1p_resume"},
+ {"label": "1 process, with resume fix", "continuous": "e2_fixed_1p_cont", "resumed": "e2_fixed_1p_resume"},
+ {"label": "DP2 x TP2 x PP2, original code", "continuous": "e2_orig_3d_cont", "resumed": "e2_orig_3d_resume"},
+ {"label": "DP2 x TP2 x PP2, with resume fix", "continuous": "e2_fixed_3d_cont", "resumed": "e2_fixed_3d_resume"}
+]

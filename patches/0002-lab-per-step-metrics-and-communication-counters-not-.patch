@@ -1,0 +1,147 @@
+From c77adf01cc5191aba9844ad61e03211bf14fc4d8 Mon Sep 17 00:00:00 2001
+From: lab <lab@localhost>
+Date: Thu, 3 Dec 2026 12:57:19 +0900
+Subject: [PATCH 2/8] lab: per-step metrics and communication counters (not for
+ upstream)
+
+---
+ lab_instrument.py | 72 +++++++++++++++++++++++++++++++++++++++++++++++
+ train.py          |  8 ++++++
+ 2 files changed, 80 insertions(+)
+ create mode 100644 lab_instrument.py
+
+diff --git a/lab_instrument.py b/lab_instrument.py
+new file mode 100644
+index 0000000..39594ee
+--- /dev/null
++++ b/lab_instrument.py
+@@ -0,0 +1,72 @@
++"""Lab-only instrumentation for picotron-parity-lab (not intended for upstream).
++
++Enabled when the environment variable PARITY_METRICS_DIR is set.
++- step_metrics(): the logging rank appends one JSON line per optimizer step with the
++  full-precision loss and wall-clock step time.
++- Communication counters: wraps the torch.distributed calls picotron uses and counts
++  calls and payload bytes per rank. Only calls made inside the training loop are
++  counted (call reset() right before the loop). Timing is not recorded because
++  async all-reduce and batched P2P complete in later wait() calls.
++"""
++import json
++import os
++import time
++
++import torch
++import torch.distributed as dist
++
++METRICS_DIR = os.getenv("PARITY_METRICS_DIR")
++_STATS = {}
++_installed = False
++
++
++def enabled():
++    return METRICS_DIR is not None
++
++
++def _nbytes(t):
++    return t.numel() * t.element_size() if torch.is_tensor(t) else 0
++
++
++def _wrap(name, fn, size_fn):
++    def wrapped(*args, **kwargs):
++        s = _STATS.setdefault(name, [0, 0])
++        s[0] += 1
++        s[1] += size_fn(*args, **kwargs)
++        return fn(*args, **kwargs)
++    return wrapped
++
++
++def install():
++    global _installed
++    if not enabled() or _installed:
++        return
++    os.makedirs(METRICS_DIR, exist_ok=True)
++    dist.all_reduce = _wrap("all_reduce", dist.all_reduce, lambda t, *a, **k: _nbytes(t))
++    dist.all_gather = _wrap("all_gather", dist.all_gather, lambda tl, t, *a, **k: _nbytes(t) * len(tl))
++    dist.batch_isend_irecv = _wrap("p2p", dist.batch_isend_irecv, lambda ops, *a, **k: sum(_nbytes(o.tensor) for o in ops))
++    _installed = True
++
++
++def reset():
++    _STATS.clear()
++
++
++def step_metrics(step, loss, step_time, tokens):
++    if not enabled():
++        return
++    with open(os.path.join(METRICS_DIR, "steps.jsonl"), "a") as f:
++        f.write(json.dumps({"step": step, "loss": float(loss), "loss_repr": repr(float(loss)),
++                            "step_time_s": step_time, "trained_tokens": tokens}) + "\n")
++
++
++def dump_comm(rank, coords, steps):
++    if not enabled():
++        return
++    with open(os.path.join(METRICS_DIR, f"comm_rank{rank}.json"), "w") as f:
++        json.dump({"rank": rank, **coords, "steps": steps,
++                   "ops": {k: {"calls": v[0], "bytes": v[1]} for k, v in _STATS.items()}}, f, indent=1)
++
++
++def now():
++    return time.perf_counter()
+diff --git a/train.py b/train.py
+index 3431dba..a2b9bee 100644
+--- a/train.py
++++ b/train.py
+@@ -15,6 +15,7 @@ from transformers import AutoConfig
+ from picotron.context_parallel.context_parallel import apply_context_parallel
+ from picotron.tensor_parallel.tensor_parallel import apply_tensor_parallel
+ import picotron.process_group_manager as pgm
++import lab_instrument as LI
+ from picotron.utils import average_loss_across_dp_cp_ranks, set_all_seed, print, to_readable_format, get_mfu, get_num_params
+ from picotron.checkpoint import CheckpointManager
+ from picotron.checkpoint import init_model_with_dematerialized_weights, init_model_with_materialized_weights
+@@ -77,6 +78,7 @@ if __name__ == "__main__":
+     assert (dtype == torch.bfloat16 and os.getenv("FLASH_ATTEN") == "1") or os.getenv("FLASH_ATTEN") != "1", "Kernel operations requires dtype=torch.bfloat16"
+     # Keep RoPE tables (picotron/model.py:get_cos_sin) in the same precision as the model; otherwise CPU/float32 runs silently use bfloat16 tables.
+     os.environ["DTYPE"] = "bfloat16" if dtype == torch.bfloat16 else "float32"
++    if os.getenv("LAB_ROPE_DTYPE"): os.environ["DTYPE"] = os.environ["LAB_ROPE_DTYPE"]  # lab ablation: reproduce upstream behaviour
+ 
+     local_rank = int(os.environ["LOCAL_RANK"])
+     global_rank = int(os.environ["RANK"])
+@@ -102,6 +104,7 @@ if __name__ == "__main__":
+     )
+     is_wandb_rank = pgm.process_group_manager.tp_rank == 0 and pgm.process_group_manager.dp_rank == 0 and pgm.process_group_manager.cp_rank == 0 and pgm.process_group_manager.pp_is_last_stage
+ 
++    LI.install()
+     set_all_seed(config["training"]["seed"])
+ 
+     start_time = time.time()
+@@ -217,6 +220,8 @@ if __name__ == "__main__":
+         step, trained_tokens = checkpoint_manager.load_checkpoint(model, optimizer, config["checkpoint"]["load_path"])
+     
+     dist.barrier()
++    LI.reset()
++    start_step = step
+     
+     while config["training"]["max_tokens"] is None or trained_tokens < config["training"]["max_tokens"]:
+         step_start_time = time.time()
+@@ -247,6 +252,7 @@ if __name__ == "__main__":
+         mfu = get_mfu(tokens_per_second_per_gpu, num_params, model_config)
+         
+         if is_wandb_rank:
++            LI.step_metrics(step, loss, step_duration, trained_tokens)
+             print(
+                 f"[rank {pgm.process_group_manager.global_rank}] "
+                 f"Step: {step:<5d} | "
+@@ -277,6 +283,8 @@ if __name__ == "__main__":
+         if step >= config["training"]["total_train_steps"]:
+             break
+     
++    LI.dump_comm(pgm.process_group_manager.global_rank, {"dp_rank": pgm.process_group_manager.dp_rank, "tp_rank": pgm.process_group_manager.tp_rank, "pp_rank": pgm.process_group_manager.pp_rank, "cp_rank": pgm.process_group_manager.cp_rank}, step - start_step)
++
+     if is_wandb_rank and config["logging"]["use_wandb"]:
+         wandb.finish()
+ 
+-- 
+2.41.0
+

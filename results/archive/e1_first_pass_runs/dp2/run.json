@@ -1,0 +1,25 @@
+{
+  "name": "dp2",
+  "world_size": 2,
+  "args": {
+    "name": "dp2",
+    "dp": 2,
+    "tp": 1,
+    "pp": 1,
+    "cp": 1,
+    "pp_engine": "1f1b",
+    "mbs": 1,
+    "ga": 2,
+    "layers": 4,
+    "lr": 0.0003,
+    "steps": 20,
+    "save_every": 0,
+    "load": "",
+    "rope_dtype": "",
+    "picotron": "./third_party/picotron",
+    "keep_ckpt": false
+  },
+  "returncode": 0,
+  "wall_s": 45.79,
+  "picotron_commit": "b946103"
+}

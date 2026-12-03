@@ -1,0 +1,26 @@
+{
+  "name": "dbg_pp2_fixed",
+  "world_size": 2,
+  "args": {
+    "name": "dbg_pp2_fixed",
+    "dp": 1,
+    "tp": 1,
+    "pp": 2,
+    "cp": 1,
+    "pp_engine": "1f1b",
+    "mbs": 1,
+    "ga": 4,
+    "layers": 4,
+    "lr": 0.0003,
+    "steps": 1,
+    "save_every": 0,
+    "load": "",
+    "rope_dtype": "",
+    "invariant_init": 42,
+    "picotron": "./third_party/picotron-fixed",
+    "keep_ckpt": false
+  },
+  "returncode": 0,
+  "wall_s": 5.69,
+  "picotron_commit": "5e7f5ec"
+}

@@ -1,0 +1,51 @@
+From 4ae643bca3d882ed6d7988b32ebe4c8b1e6044a1 Mon Sep 17 00:00:00 2001
+From: Irving Qiu <59196628+mercurybits@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 23:37:41 +0900
+Subject: [PATCH 8/8] fix: average gradients over micro-batches in
+ pipeline-parallel training
+
+train_step() divides each micro-batch loss by grad_acc_steps before backward,
+but the AFAB and 1F1B pipeline schedules only divided the logged loss. Pipeline
+runs therefore accumulated the sum of micro-batch gradients, grad_acc_steps
+times larger than without PP. AdamW mostly hides the scale, but it changes the
+effect of eps, gradient clipping and any scale-sensitive optimiser.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+(cherry picked from commit a843410d24930056e851be22381db0efb933d75e)
+---
+ picotron/pipeline_parallel/pipeline_parallel.py | 11 +++++++----
+ 1 file changed, 7 insertions(+), 4 deletions(-)
+
+diff --git a/picotron/pipeline_parallel/pipeline_parallel.py b/picotron/pipeline_parallel/pipeline_parallel.py
+index d3cc382..e8e72b6 100644
+--- a/picotron/pipeline_parallel/pipeline_parallel.py
++++ b/picotron/pipeline_parallel/pipeline_parallel.py
+@@ -108,8 +108,10 @@ def train_step_pipeline_afab(model, data_loader, tensor_shapes, device, dtype):
+         
+         # calculate loss on the last stage
+         if pgm.process_group_manager.pp_is_last_stage:
+-            output_tensor = F.cross_entropy(output_tensor.flatten(0, 1), batch["target_ids"].to(device).flatten(), reduction='mean')
+-            logging_loss += output_tensor.item() / data_loader.grad_acc_steps
++            # Scale by grad_acc_steps before backward, as train_step() does, so the accumulated gradient
++            # is the mean over micro-batches rather than the sum.
++            output_tensor = F.cross_entropy(output_tensor.flatten(0, 1), batch["target_ids"].to(device).flatten(), reduction='mean') / data_loader.grad_acc_steps
++            logging_loss += output_tensor.item()
+ 
+         # Save input/output activations to reconstruct computation graph during backward pass
+         input_tensors.append(input_tensor)
+@@ -161,9 +163,10 @@ def train_step_pipeline_1f1b(model, data_loader, tensor_shapes, device, dtype):
+         
+         # calculate loss on the last stage
+         if pgm.process_group_manager.pp_is_last_stage:
+-            output_tensor = F.cross_entropy(output_tensor.flatten(0, 1), batch["target_ids"].to(device).flatten(), reduction='mean')
++            # Scale by grad_acc_steps before backward, as train_step() does (see AFAB above).
++            output_tensor = F.cross_entropy(output_tensor.flatten(0, 1), batch["target_ids"].to(device).flatten(), reduction='mean') / data_loader.grad_acc_steps
+             nonlocal logging_loss
+-            logging_loss += output_tensor.item() / data_loader.grad_acc_steps
++            logging_loss += output_tensor.item()
+         return output_tensor
+ 
+     # Warmup Phase: Fill the pipeline with forward passes
+-- 
+2.41.0
+

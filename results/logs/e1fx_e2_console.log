@@ -1,0 +1,26 @@
+== fx (rerun with PP loss-scale fix)
+fx_base: rc=0 world=1 steps_logged=20 wall=20.7s
+fx_base_repeat: rc=0 world=1 steps_logged=20 wall=20.7s
+fx_dp2: rc=0 world=2 steps_logged=20 wall=40.7s
+fx_dp4: rc=0 world=4 steps_logged=20 wall=110.9s
+fx_tp2: rc=0 world=2 steps_logged=20 wall=30.9s
+fx_tp4: rc=0 world=4 steps_logged=20 wall=35.8s
+fx_pp2_afab: rc=0 world=2 steps_logged=20 wall=20.7s
+fx_pp2_1f1b: rc=0 world=2 steps_logged=20 wall=20.7s
+fx_pp4_1f1b: rc=0 world=4 steps_logged=20 wall=20.8s
+fx_cp2: rc=0 world=2 steps_logged=20 wall=50.8s
+fx_dp2_tp2_pp2: rc=0 world=8 steps_logged=20 wall=40.8s
+fx_tp2_pp2_cp2: rc=0 world=8 steps_logged=20 wall=46.0s
+== E2
+e2_orig_1p_cont: rc=0 world=1 steps_logged=20 wall=25.9s
+e2_orig_1p_first10: rc=0 world=1 steps_logged=10 wall=15.7s
+e2_orig_1p_resume: rc=0 world=1 steps_logged=10 wall=15.7s
+e2_orig_3d_cont: rc=0 world=8 steps_logged=20 wall=40.8s
+e2_orig_3d_first10: rc=0 world=8 steps_logged=10 wall=25.9s
+e2_orig_3d_resume: rc=0 world=8 steps_logged=10 wall=26.0s
+e2_fixed_1p_cont: rc=0 world=1 steps_logged=20 wall=25.8s
+e2_fixed_1p_first10: rc=0 world=1 steps_logged=10 wall=15.7s
+e2_fixed_1p_resume: rc=0 world=1 steps_logged=10 wall=15.7s
+e2_fixed_3d_cont: rc=0 world=8 steps_logged=20 wall=40.8s
+e2_fixed_3d_first10: rc=0 world=8 steps_logged=10 wall=26.0s
+e2_fixed_3d_resume: rc=0 world=8 steps_logged=10 wall=25.9s

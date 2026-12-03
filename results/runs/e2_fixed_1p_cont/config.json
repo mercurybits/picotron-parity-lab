@@ -1,0 +1,52 @@
+{
+  "distributed": {
+    "tp_size": 1,
+    "cp_size": 1,
+    "pp_size": 1,
+    "dp_size": 1,
+    "pp_engine": "1f1b",
+    "backend": "gloo",
+    "use_cpu": true
+  },
+  "model": {
+    "name": "HuggingFaceTB/SmolLM-360M-Instruct",
+    "num_hidden_layers": 4,
+    "num_attention_heads": 16,
+    "num_key_value_heads": 4,
+    "dtype": "bfloat16",
+    "use_flash_attention": false,
+    "use_fused_adam": false
+  },
+  "training": {
+    "seed": 42,
+    "learning_rate": 0.0003,
+    "total_train_steps": 20,
+    "seq_length": 128,
+    "micro_batch_size": 1,
+    "gradient_accumulation_steps": 4,
+    "num_samples": 4096,
+    "max_tokens": null
+  },
+  "dataset": {
+    "name": "roneneldan/TinyStories",
+    "subset_name": null,
+    "num_workers": 0,
+    "num_proc": 1
+  },
+  "checkpoint": {
+    "save_dir": "./results/runs/e2_fixed_1p_cont/ckpt",
+    "save_frequency": 1000000000,
+    "load_path": ""
+  },
+  "logging": {
+    "use_wandb": false,
+    "project_name": "picotron",
+    "run_name": "e2_fixed_1p_cont"
+  },
+  "environment": {
+    "OMP_NUM_THREADS": "1",
+    "TOKENIZERS_PARALLELISM": "false",
+    "FLASH_ATTEN": "0",
+    "HF_TOKEN": null
+  }
+}

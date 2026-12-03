@@ -1,0 +1,185 @@
+From d8de8f051de6749616a68fdc40d885e5af104d6b Mon Sep 17 00:00:00 2001
+From: Irving Qiu <59196628+mercurybits@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 23:37:41 +0900
+Subject: [PATCH 1/8] fix: make the documented CPU example run on machines
+ without CUDA
+
+- import flash-attn lazily and fall back to PyTorch attention / LlamaRMSNorm (fixes #36)
+- guard torch.cuda.synchronize() in pipeline/context-parallel communication
+- reduce parameter counts on CPU tensors when CUDA is unavailable
+- set DTYPE to the training dtype so RoPE tables are not silently bfloat16 in float32 runs
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../context_parallel/cp_communications.py     |  2 +-
+ picotron/model.py                             | 28 +++++++++++++++----
+ .../pipeline_parallel/pp_communications.py    |  4 +--
+ picotron/utils.py                             | 12 ++++++--
+ train.py                                      |  2 ++
+ 5 files changed, 36 insertions(+), 12 deletions(-)
+
+diff --git a/picotron/context_parallel/cp_communications.py b/picotron/context_parallel/cp_communications.py
+index 5b3c0ff..7af1df1 100644
+--- a/picotron/context_parallel/cp_communications.py
++++ b/picotron/context_parallel/cp_communications.py
+@@ -48,7 +48,7 @@ class ContextCommunicate:
+                 operation_type = "send" if i % 2 == 0 else "receive"
+                 peer_rank = self.send_rank if operation_type == "send" else self.recv_rank
+                 print(f"RingComm | wait | STEP:{STEP} | RANK:{self.rank} | "f"ACTION:completed_{operation_type} | "f"{'FROM' if operation_type == 'receive' else 'TO'}:{peer_rank}", flush=True)
+-        torch.cuda.synchronize()
++        if torch.cuda.is_available(): torch.cuda.synchronize()  # CPU/gloo runs have no CUDA
+         self._active_requests = None
+         self._pending_operations = []
+         if VERBOSE: print(f"RingComm | wait | STEP:{STEP} | RANK:{self.rank} | "f"ACTION:all_operations_completed", flush=True)
+\ No newline at end of file
+diff --git a/picotron/model.py b/picotron/model.py
+index 853dfeb..4b50a2f 100644
+--- a/picotron/model.py
++++ b/picotron/model.py
+@@ -4,11 +4,23 @@ import torch
+ import torch.nn as nn
+ import torch.nn.functional as F
+ from picotron.context_parallel import context_parallel
+-from flash_attn.flash_attn_interface import flash_attn_func
+-from flash_attn.layers.rotary import apply_rotary_emb
+-from flash_attn.ops.triton.layer_norm import layer_norm_fn
+ import picotron.process_group_manager as pgm
+ 
++try:
++    from flash_attn.flash_attn_interface import flash_attn_func
++    from flash_attn.layers.rotary import apply_rotary_emb
++    from flash_attn.ops.triton.layer_norm import layer_norm_fn
++    FLASH_ATTN_AVAILABLE = True
++except ImportError:
++    flash_attn_func = None
++    apply_rotary_emb = None
++    layer_norm_fn = None
++    FLASH_ATTN_AVAILABLE = False
++
++
++def use_flash_attn():
++    return os.getenv("FLASH_ATTEN", "1") == "1" and FLASH_ATTN_AVAILABLE
++
+ def apply_rotary_pos_emb(x, cos, sin):
+     #TODO: Maybe do class RotaryEmbedding(nn.Module) later
+     batch_size, num_head, seq_length, head_dim = x.size()
+@@ -31,6 +43,8 @@ def get_cos_sin(seq_length, head_dim, base=500000.0):
+     return torch.cos(position.float()*theta.float()).to(dtype).repeat(1,2), torch.sin(position.float()*theta.float()).to(dtype).repeat(1,2) # [seq_length, head_dim], [seq_length, head_dim]
+ 
+ def flash_attention(q, k, v, causal = True):
++    if flash_attn_func is None:
++        raise RuntimeError("flash-attn is not installed. Set FLASH_ATTEN=0 to use PyTorch attention.")
+     q = q.permute(0, 2, 1, 3) # [batch_size, seq_length, num_head , head_dim]
+     k = k.permute(0, 2, 1, 3) # [batch_size, seq_length, num_head , head_dim]
+     v = v.permute(0, 2, 1, 3) # [batch_size, seq_length, num_head , head_dim]
+@@ -51,6 +65,8 @@ class TritonRMSNorm(nn.Module):
+     def forward(
+         self, hidden_states, residual=None, dropout_p=0.0, prenorm=False, residual_in_fp32=False, return_dropout_mask=False
+     ):
++        if layer_norm_fn is None:
++            raise RuntimeError("flash-attn Triton RMSNorm is unavailable. Set FLASH_ATTEN=0 to use LlamaRMSNorm.")
+         return layer_norm_fn(
+             hidden_states,
+             self.weight,
+@@ -124,7 +140,7 @@ class Attention(nn.Module):
+         q = self.q_proj(x) # [batch_size, seq_length, num_heads*head_dim]
+         k = self.k_proj(x) # [batch_size, seq_length, num_key_values*head_dim]
+         v = self.v_proj(x) # [batch_size, seq_length, num_key_values*head_dim]
+-        if os.getenv('FLASH_ATTEN', '1') != '1':
++        if not use_flash_attn():
+             q = q.view(batch_size, seq_length, self.num_local_heads, self.head_dim).transpose(1, 2)       # [batch_size, num_heads, seq_length, head_dim]
+             k = k.view(batch_size, seq_length, self.num_local_kv_heads, self.head_dim).transpose(1, 2)  # [batch_size, num_key_values, seq_length, head_dim]
+             v = v.view(batch_size, seq_length, self.num_local_kv_heads, self.head_dim).transpose(1, 2)  # [batch_size, num_key_values, seq_length, head_dim]
+@@ -149,7 +165,7 @@ class Attention(nn.Module):
+             # Ring attention for context parallelism
+             sm_scale = 1.0 / (q.size(-1) ** 0.5)
+             out = context_parallel.ring_attention(q, k, v, sm_scale, causal).transpose(1, 2) # [batch_size, seq_length, num_heads, head_dim]
+-        elif os.getenv('FLASH_ATTEN', '1') == '1':
++        elif use_flash_attn():
+             # flash attention, this is faster! 
+             out = flash_attention(q, k, v, causal = causal) # [batch_size, seq_length, num_heads, head_dim] 
+         else:
+@@ -215,7 +231,7 @@ class DecoderLayer(nn.Module):
+     # RMSNorm -> Attention -> Residual -> RMSNorm -> MLP -> Residual
+     def __init__(self, config, layer_idx):
+         super().__init__()
+-        RMSNorm = LlamaRMSNorm if os.getenv('FLASH_ATTEN', '1') != '1' else TritonRMSNorm
++        RMSNorm = LlamaRMSNorm if not use_flash_attn() else TritonRMSNorm
+         self.input_layernorm = RMSNorm(config.hidden_size, eps=config.rms_norm_eps)
+         self.post_attention_layernorm = RMSNorm(config.hidden_size, eps=config.rms_norm_eps)
+         self.attention = Attention(config, layer_idx = layer_idx)
+diff --git a/picotron/pipeline_parallel/pp_communications.py b/picotron/pipeline_parallel/pp_communications.py
+index fcbd31b..606394d 100644
+--- a/picotron/pipeline_parallel/pp_communications.py
++++ b/picotron/pipeline_parallel/pp_communications.py
+@@ -27,7 +27,7 @@ def pipeline_communicate(operation, device, dtype, tensor=None, shapes=None):
+     op = dist.P2POp(dist.isend if is_send else dist.irecv, tensor, peer_rank)
+     if VERBOSE: print(f"{operation} | {'sending' if is_send else 'receiving'} {operation.split('_')[1]} {pgm.process_group_manager.pp_rank} {'→' if is_send else '←'} {peer_rank} | STEP:{STEP} | RANK:{pgm.process_group_manager.pp_rank}", flush=True)
+     [req.wait() for req in dist.batch_isend_irecv([op])]
+-    torch.cuda.synchronize()
++    if torch.cuda.is_available(): torch.cuda.synchronize()  # CPU/gloo runs have no CUDA
+     if VERBOSE: STEP += 1
+     return tensor if not is_send else None
+ 
+@@ -41,6 +41,6 @@ def bidirectional_pipeline_communicate(operation, send_tensor, recv_shapes, devi
+     reqs = dist.batch_isend_irecv([dist.P2POp(dist.isend, send_tensor, peer_rank), dist.P2POp(dist.irecv, recv_tensor, peer_rank)])
+     if VERBOSE: print(f"{operation} | sending {'next' if is_fwd else 'prev'} {pgm.process_group_manager.pp_rank} -> {peer_rank} | "f"receiving {'next' if is_fwd else 'prev'} {peer_rank} -> {pgm.process_group_manager.pp_rank} | "f"STEP {STEP=} | RANK:{pgm.process_group_manager.pp_rank}", flush=True)
+     [req.wait() for req in reqs]
+-    torch.cuda.synchronize()
++    if torch.cuda.is_available(): torch.cuda.synchronize()  # CPU/gloo runs have no CUDA
+     if VERBOSE: STEP += 1
+     return recv_tensor
+\ No newline at end of file
+diff --git a/picotron/utils.py b/picotron/utils.py
+index 84da4cf..25e3522 100644
+--- a/picotron/utils.py
++++ b/picotron/utils.py
+@@ -4,6 +4,7 @@ import numpy as np
+ import builtins
+ import fcntl
+ import glob
++import importlib.util
+ 
+ import huggingface_hub
+ 
+@@ -72,7 +73,9 @@ def get_num_params(model):
+             local_num_params += param.numel()
+             
+     # Gather parameter counts from all PP ranks
+-    param_counts = torch.tensor(local_num_params, device='cuda')
++    # Use CPU tensors for gloo/CPU runs; use CUDA when available.
++    reduce_device = torch.device("cuda", torch.cuda.current_device()) if torch.cuda.is_available() else torch.device("cpu")
++    param_counts = torch.tensor(local_num_params, device=reduce_device)
+     
+     # Sum up parameters across all PP ranks
+     dist.all_reduce(param_counts, op=dist.ReduceOp.SUM, group=pgm.process_group_manager.pp_group)
+@@ -105,8 +108,11 @@ def download_model(model_name, hf_token):
+     if os.path.exists(os.path.join(dst, "config.json")):
+         print(f"Model {model_name} already exists at {dst}")
+         return
+-    # Download HF model safetensors at the "dst" directory
+-    huggingface_hub.constants.HF_HUB_ENABLE_HF_TRANSFER = True
++    # Enable hf_transfer only when it is installed; otherwise fall back to regular HTTP download.
++    has_hf_transfer = importlib.util.find_spec("hf_transfer") is not None
++    huggingface_hub.constants.HF_HUB_ENABLE_HF_TRANSFER = has_hf_transfer
++    if not has_hf_transfer:
++        print("hf_transfer is not installed. Falling back to standard Hugging Face download.")
+     print("Downloading SafeTensors files...")
+     huggingface_hub.snapshot_download(model_name, repo_type="model", local_dir="hf_model_safetensors", token=hf_token,
+                                       allow_patterns=["*.safetensors", "*.json"])
+diff --git a/train.py b/train.py
+index cbe0fc7..3431dba 100644
+--- a/train.py
++++ b/train.py
+@@ -75,6 +75,8 @@ if __name__ == "__main__":
+             print("Warning: HF_TOKEN is set in the environment and the config file. Using the environment variable.")
+     dtype = torch.bfloat16 if torch.cuda.is_available() and torch.cuda.is_bf16_supported() and not config["distributed"]["use_cpu"] else torch.float32
+     assert (dtype == torch.bfloat16 and os.getenv("FLASH_ATTEN") == "1") or os.getenv("FLASH_ATTEN") != "1", "Kernel operations requires dtype=torch.bfloat16"
++    # Keep RoPE tables (picotron/model.py:get_cos_sin) in the same precision as the model; otherwise CPU/float32 runs silently use bfloat16 tables.
++    os.environ["DTYPE"] = "bfloat16" if dtype == torch.bfloat16 else "float32"
+ 
+     local_rank = int(os.environ["LOCAL_RANK"])
+     global_rank = int(os.environ["RANK"])
+-- 
+2.41.0
+

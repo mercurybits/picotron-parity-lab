@@ -1,0 +1,78 @@
+From a4ebb1e218fc7f927b8b554e5db65661d44faa94 Mon Sep 17 00:00:00 2001
+From: Irving Qiu <59196628+mercurybits@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 23:37:41 +0900
+Subject: [PATCH 5/8] fix: keep weight init independent of tensor-parallel size
+
+Attention and MLP initialised q/k/v/out/up/gate/down via module.weight. Under
+TP that tensor is the local shard, so row-parallel layers (out_proj, down_proj)
+used fan_in = in_features / tp_size and their init range grew by sqrt(tp_size).
+Delegate to the TP layers' own reset_parameters(), which initialise the full
+weight and keep their shard, so the init matches the tp_size=1 model.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+(cherry picked from commit cc05ea9428eec799b9d0075829ad21b42eecd270)
+---
+ picotron/model.py | 32 +++++++++++++++++++++++---------
+ 1 file changed, 23 insertions(+), 9 deletions(-)
+
+diff --git a/picotron/model.py b/picotron/model.py
+index 6874bee..371e2e2 100644
+--- a/picotron/model.py
++++ b/picotron/model.py
+@@ -125,15 +125,22 @@ class Attention(nn.Module):
+     
+     def reset_parameters(self):
+ 
+-        def _init_weights(tensor):
++        def _init_weights(module):
++            # Tensor-parallel layers initialise the full (unsharded) weight and keep their own shard.
++            # Initialising module.weight directly would use the shard's fan-in, which inflates the
++            # init range of row-parallel layers (out_proj, down_proj) by sqrt(tp_size).
++            if not isinstance(module, nn.Linear):
++                module.reset_parameters()
++                return
++            tensor = module.weight
+             k = 1 / tensor.size(1)
+             bound = math.sqrt(k)
+             torch.nn.init.uniform_(tensor, -bound, bound)
+             
+-        _init_weights(self.q_proj.weight)
+-        _init_weights(self.k_proj.weight)
+-        _init_weights(self.v_proj.weight)
+-        _init_weights(self.out_proj.weight)
++        _init_weights(self.q_proj)
++        _init_weights(self.k_proj)
++        _init_weights(self.v_proj)
++        _init_weights(self.out_proj)
+ 
+     def forward(self, x, cos, sin, attention_mask=None, position_ids=None):
+         batch_size, seq_length, hidden_dim = x.size()
+@@ -188,14 +195,21 @@ class MLP(nn.Module):
+     
+     def reset_parameters(self):
+ 
+-        def _init_weights(tensor):
++        def _init_weights(module):
++            # Tensor-parallel layers initialise the full (unsharded) weight and keep their own shard.
++            # Initialising module.weight directly would use the shard's fan-in, which inflates the
++            # init range of row-parallel layers (out_proj, down_proj) by sqrt(tp_size).
++            if not isinstance(module, nn.Linear):
++                module.reset_parameters()
++                return
++            tensor = module.weight
+             k = 1 / tensor.size(1)
+             bound = math.sqrt(k)
+             torch.nn.init.uniform_(tensor, -bound, bound)
+ 
+-        _init_weights(self.up_proj.weight)
+-        _init_weights(self.gate_proj.weight)
+-        _init_weights(self.down_proj.weight)
++        _init_weights(self.up_proj)
++        _init_weights(self.gate_proj)
++        _init_weights(self.down_proj)
+  
+     def forward(self, x):
+         #TODO: dont do single line operations as it is harder to debug
+-- 
+2.41.0
+

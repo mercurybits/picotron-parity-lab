@@ -1,0 +1,321 @@
+[
+{
+"name": "embedding.weight",
+"shape": [
+49152,
+960
+],
+"std": 0.9925886392593384,
+"absmax": 3.328125,
+"sumsq": 46489084.0,
+"first": [
+-0.80859375,
+-1.53125,
+0.40625,
+0.171875
+],
+"grad_sumsq": null
+},
+{
+"name": "decoder_layers.0.input_layernorm.weight",
+"shape": [
+960
+],
+"std": 0.0,
+"absmax": 1.0,
+"sumsq": 960.0,
+"first": [
+1.0,
+1.0,
+1.0,
+1.0
+],
+"grad_sumsq": null
+},
+{
+"name": "decoder_layers.0.post_attention_layernorm.weight",
+"shape": [
+960
+],
+"std": 0.0,
+"absmax": 1.0,
+"sumsq": 960.0,
+"first": [
+1.0,
+1.0,
+1.0,
+1.0
+],
+"grad_sumsq": null
+},
+{
+"name": "decoder_layers.0.attention.q_proj.weight",
+"shape": [
+960,
+960
+],
+"std": 0.018619323149323463,
+"absmax": 0.0322265625,
+"sumsq": 319.5157165527344,
+"first": [
+-0.01513671875,
+-0.01611328125,
+0.031982421875,
+-0.0198974609375
+],
+"grad_sumsq": null
+},
+{
+"name": "decoder_layers.0.attention.k_proj.weight",
+"shape": [
+240,
+960
+],
+"std": 0.018593793734908104,
+"absmax": 0.0322265625,
+"sumsq": 79.658935546875,
+"first": [
+0.0302734375,
+-0.016357421875,
+-0.0189208984375,
+0.0289306640625
+],
+"grad_sumsq": null
+},
+{
+"name": "decoder_layers.0.attention.v_proj.weight",
+"shape": [
+240,
+960
+],
+"std": 0.018608490005135536,
+"absmax": 0.0322265625,
+"sumsq": 79.7865982055664,
+"first": [
+-0.00075531005859375,
+0.0267333984375,
+-0.0191650390625,
+-0.007293701171875
+],
+"grad_sumsq": null
+},
+{
+"name": "decoder_layers.0.attention.out_proj.weight",
+"shape": [
+960,
+960
+],
+"std": 0.01860903762280941,
+"absmax": 0.0322265625,
+"sumsq": 319.166748046875,
+"first": [
+0.0191650390625,
+0.0078125,
+-0.0189208984375,
+0.01458740234375
+],
+"grad_sumsq": null
+},
+{
+"name": "decoder_layers.0.mlp.up_proj.weight",
+"shape": [
+2560,
+960
+],
+"std": 0.01860603503882885,
+"absmax": 0.0322265625,
+"sumsq": 850.8334350585938,
+"first": [
+-0.016357421875,
+0.025634765625,
+0.0194091796875,
+0.00125885009765625
+],
+"grad_sumsq": null
+},
+{
+"name": "decoder_layers.0.mlp.gate_proj.weight",
+"shape": [
+2560,
+960
+],
+"std": 0.0186116024851799,
+"absmax": 0.0322265625,
+"sumsq": 851.3206787109375,
+"first": [
+-0.0218505859375,
+0.00555419921875,
+-0.0244140625,
+-0.0206298828125
+],
+"grad_sumsq": null
+},
+{
+"name": "decoder_layers.0.mlp.down_proj.weight",
+"shape": [
+960,
+2560
+],
+"std": 0.01141420193016529,
+"absmax": 0.019775390625,
+"sumsq": 320.1982421875,
+"first": [
+-0.01904296875,
+0.01141357421875,
+0.01019287109375,
+-0.0186767578125
+],
+"grad_sumsq": null
+},
+{
+"name": "decoder_layers.1.input_layernorm.weight",
+"shape": [
+960
+],
+"std": 0.0,
+"absmax": 1.0,
+"sumsq": 960.0,
+"first": [
+1.0,
+1.0,
+1.0,
+1.0
+],
+"grad_sumsq": null
+},
+{
+"name": "decoder_layers.1.post_attention_layernorm.weight",
+"shape": [
+960
+],
+"std": 0.0,
+"absmax": 1.0,
+"sumsq": 960.0,
+"first": [
+1.0,
+1.0,
+1.0,
+1.0
+],
+"grad_sumsq": null
+},
+{
+"name": "decoder_layers.1.attention.q_proj.weight",
+"shape": [
+960,
+960
+],
+"std": 0.018603354692459106,
+"absmax": 0.0322265625,
+"sumsq": 318.9657897949219,
+"first": [
+-0.0272216796875,
+0.0087890625,
+0.0284423828125,
+0.0113525390625
+],
+"grad_sumsq": null
+},
+{
+"name": "decoder_layers.1.attention.k_proj.weight",
+"shape": [
+240,
+960
+],
+"std": 0.01859792321920395,
+"absmax": 0.0322265625,
+"sumsq": 79.69961547851562,
+"first": [
+0.0296630859375,
+0.03125,
+0.001007080078125,
+-0.02490234375
+],
+"grad_sumsq": null
+},
+{
+"name": "decoder_layers.1.attention.v_proj.weight",
+"shape": [
+240,
+960
+],
+"std": 0.01862677000463009,
+"absmax": 0.0322265625,
+"sumsq": 79.94268035888672,
+"first": [
+-0.02294921875,
+-0.0281982421875,
+-0.01055908203125,
+0.016357421875
+],
+"grad_sumsq": null
+},
+{
+"name": "decoder_layers.1.attention.out_proj.weight",
+"shape": [
+960,
+960
+],
+"std": 0.01861424557864666,
+"absmax": 0.0322265625,
+"sumsq": 319.3370361328125,
+"first": [
+0.0279541015625,
+0.0035247802734375,
+0.00958251953125,
+0.017822265625
+],
+"grad_sumsq": null
+},
+{
+"name": "decoder_layers.1.mlp.up_proj.weight",
+"shape": [
+2560,
+960
+],
+"std": 0.018606014549732208,
+"absmax": 0.0322265625,
+"sumsq": 850.8240966796875,
+"first": [
+-0.0201416015625,
+-0.0218505859375,
+0.0267333984375,
+0.0189208984375
+],
+"grad_sumsq": null
+},
+{
+"name": "decoder_layers.1.mlp.gate_proj.weight",
+"shape": [
+2560,
+960
+],
+"std": 0.01860804483294487,
+"absmax": 0.0322265625,
+"sumsq": 851.0157470703125,
+"first": [
+-0.01055908203125,
+-0.0184326171875,
+0.03173828125,
+-0.003021240234375
+],
+"grad_sumsq": null
+},
+{
+"name": "decoder_layers.1.mlp.down_proj.weight",
+"shape": [
+960,
+2560
+],
+"std": 0.01141641940921545,
+"absmax": 0.019775390625,
+"sumsq": 320.3221435546875,
+"first": [
+-0.0015411376953125,
+0.00077056884765625,
+0.0157470703125,
+0.01202392578125
+],
+"grad_sumsq": null
+}
+]

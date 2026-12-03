@@ -1,0 +1,106 @@
+From 281ce4e3a20eab49f8262967ec34fa684f88aab2 Mon Sep 17 00:00:00 2001
+From: lab <lab@localhost>
+Date: Thu, 3 Dec 2026 13:10:30 +0900
+Subject: [PATCH 3/8] lab: init snapshot and optional layout-independent init
+ seeding (not for upstream)
+
+---
+ lab_instrument.py                             | 20 +++++++++++++++++++
+ picotron/model.py                             |  6 +++++-
+ .../pipeline_parallel/pipeline_parallel.py    |  6 +++++-
+ train.py                                      |  1 +
+ 4 files changed, 31 insertions(+), 2 deletions(-)
+
+diff --git a/lab_instrument.py b/lab_instrument.py
+index 39594ee..b278a77 100644
+--- a/lab_instrument.py
++++ b/lab_instrument.py
+@@ -70,3 +70,23 @@ def dump_comm(rank, coords, steps):
+ 
+ def now():
+     return time.perf_counter()
++
++
++def dump_init(model, rank):
++    """Per-parameter shape and statistics right after initialisation (local shard on this rank)."""
++    if not enabled():
++        return
++    rows = []
++    for name, p in model.named_parameters():
++        t = p.detach().float()
++        rows.append({"name": name, "shape": list(t.shape), "std": t.std().item(), "absmax": t.abs().max().item(),
++                     "sumsq": (t * t).sum().item(), "first": t.flatten()[:4].tolist()})
++    with open(os.path.join(METRICS_DIR, f"init_rank{rank}.json"), "w") as f:
++        json.dump(rows, f, indent=0)
++
++
++def reseed(offset):
++    """Lab-only: LAB_INVARIANT_INIT=<seed> re-seeds before each module so the init is layout independent."""
++    s = os.getenv("LAB_INVARIANT_INIT")
++    if s:
++        torch.manual_seed(int(s) + offset)
+diff --git a/picotron/model.py b/picotron/model.py
+index 4b50a2f..6874bee 100644
+--- a/picotron/model.py
++++ b/picotron/model.py
+@@ -293,14 +293,18 @@ class Llama(nn.Module):
+         self.reset_parameters()
+ 
+     def reset_parameters(self):
++        from lab_instrument import reseed  # lab-only
++        reseed(0)
+         self.embedding.reset_parameters()
+         
+-        for layer in self.decoder_layers:
++        for i, layer in enumerate(self.decoder_layers):
++            reseed(1 + i)
+             layer.input_layernorm.reset_parameters()
+             layer.attention.reset_parameters()
+             layer.post_attention_layernorm.reset_parameters()
+             layer.mlp.reset_parameters()
+ 
++        reseed(100000)
+         self.final_norm.reset_parameters()
+         self.final_proj.reset_parameters()
+ 
+diff --git a/picotron/pipeline_parallel/pipeline_parallel.py b/picotron/pipeline_parallel/pipeline_parallel.py
+index f3f8203..d3cc382 100644
+--- a/picotron/pipeline_parallel/pipeline_parallel.py
++++ b/picotron/pipeline_parallel/pipeline_parallel.py
+@@ -26,16 +26,20 @@ class PipelineParallel(nn.Module):
+     
+     def reset_parameters(self):
+         """Initialize or reset all model parameters for this pipeline stage."""
++        from lab_instrument import reseed  # lab-only
+         if pgm.process_group_manager.pp_is_first_stage:
++            reseed(0)
+             self.embedding.reset_parameters()
+ 
+-        for layer in self.decoder_layers.values():
++        for layer_id, layer in self.decoder_layers.items():
++            reseed(1 + int(layer_id))
+             layer.input_layernorm.reset_parameters()
+             layer.attention.reset_parameters()
+             layer.post_attention_layernorm.reset_parameters()
+             layer.mlp.reset_parameters()
+ 
+         if pgm.process_group_manager.pp_is_last_stage:
++            reseed(100000)
+             self.final_norm.reset_parameters()
+             self.final_proj.reset_parameters()
+ 
+diff --git a/train.py b/train.py
+index a2b9bee..f2e2a91 100644
+--- a/train.py
++++ b/train.py
+@@ -212,6 +212,7 @@ if __name__ == "__main__":
+         extra_args = dict(fused=True) if use_fused else dict()
+ 
+     optimizer = AdamW(model.parameters(), lr=config["training"]["learning_rate"], **extra_args)
++    LI.dump_init(model, pgm.process_group_manager.global_rank)
+     
+     checkpoint_manager = CheckpointManager()
+ 
+-- 
+2.41.0
+
