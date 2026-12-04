@@ -166,13 +166,13 @@ All experiments take about an hour on an M2 Pro. Each run's config, per-step los
 
 | File | Content | Purpose |
 | --- | --- | --- |
-| `0001` | CPU support: optional flash-attn, guarded CUDA sync, CPU parameter counting, RoPE precision follows the training dtype | Fix, to propose upstream |
+| `0001` | CPU support: optional flash-attn, guarded CUDA sync, CPU parameter counting, RoPE precision follows the training dtype | Fix, upstream PR #[#44](https://github.com/huggingface/picotron/pull/44) |
 | `0002` | Lab: per-step loss and communication counters | Lab only |
 | `0003` | Lab: init snapshot and layout-independent init switch | Lab only |
-| `0004` | Resume from the next unseen batch | Fix, to propose upstream |
-| `0005` | TP init scale independent of tp_size | Fix, to propose upstream |
-| `0006` | Sync gradients when cp > 1 and dp == 1 | Fix, to propose upstream |
+| `0004` | Resume from the next unseen batch | Fix, upstream PR #[#48](https://github.com/huggingface/picotron/pull/48) |
+| `0005` | TP init scale independent of tp_size | Fix, upstream PR #[#47](https://github.com/huggingface/picotron/pull/47) |
+| `0006` | Sync gradients when cp > 1 and dp == 1 | Fix, upstream PR #[#45](https://github.com/huggingface/picotron/pull/45) |
 | `0007` | Lab: per-parameter gradients at step 1 | Lab only |
-| `0008` | Average PP gradients over micro-batches | Fix, to propose upstream |
+| `0008` | Average PP gradients over micro-batches | Fix, upstream PR #[#46](https://github.com/huggingface/picotron/pull/46) |
 
 The patches are based on picotron (Apache-2.0).

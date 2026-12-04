@@ -1,0 +1,18 @@
+{
+ "rank": 1,
+ "dp_rank": 0,
+ "tp_rank": 0,
+ "pp_rank": 0,
+ "cp_rank": 1,
+ "steps": 2,
+ "ops": {
+  "p2p": {
+   "calls": 128,
+   "bytes": 125829120
+  },
+  "all_reduce": {
+   "calls": 24,
+   "bytes": 1064701448
+  }
+ }
+}
