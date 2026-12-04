@@ -166,13 +166,13 @@ python3 lab/analyze.py e1 up && python3 lab/analyze.py e1 fx && python3 lab/anal
 
 | 文件 | 内容 | 用途 |
 | --- | --- | --- |
-| `0001` | CPU 支持：flash-attn 可选、CUDA 同步加判断、参数统计用 CPU 张量、RoPE 精度跟随训练精度 | 修复，已提交官方 PR #[#44](https://github.com/huggingface/picotron/pull/44) |
+| `0001` | CPU 支持：flash-attn 可选、CUDA 同步加判断、参数统计用 CPU 张量、RoPE 精度跟随训练精度 | 修复，已提交官方 PR [#44](https://github.com/huggingface/picotron/pull/44) |
 | `0002` | 实验记录：逐步 loss、通信计数 | 仅实验 |
 | `0003` | 实验记录：初始化快照、与并行方式无关的初始化开关 | 仅实验 |
-| `0004` | 断点续训从下一个未见过的 batch 继续 | 修复，已提交官方 PR #[#48](https://github.com/huggingface/picotron/pull/48) |
-| `0005` | TP 初始化尺度与 TP 规模无关 | 修复，已提交官方 PR #[#47](https://github.com/huggingface/picotron/pull/47) |
-| `0006` | CP>1、DP=1 时同步梯度 | 修复，已提交官方 PR #[#45](https://github.com/huggingface/picotron/pull/45) |
+| `0004` | 断点续训从下一个未见过的 batch 继续 | 修复，已提交官方 PR [#48](https://github.com/huggingface/picotron/pull/48) |
+| `0005` | TP 初始化尺度与 TP 规模无关 | 修复，已提交官方 PR [#47](https://github.com/huggingface/picotron/pull/47) |
+| `0006` | CP>1、DP=1 时同步梯度 | 修复，已提交官方 PR [#45](https://github.com/huggingface/picotron/pull/45) |
 | `0007` | 实验记录：第 1 步逐参数梯度 | 仅实验 |
-| `0008` | PP 梯度按 micro-batch 取平均 | 修复，已提交官方 PR #[#46](https://github.com/huggingface/picotron/pull/46) |
+| `0008` | PP 梯度按 micro-batch 取平均 | 修复，已提交官方 PR [#46](https://github.com/huggingface/picotron/pull/46) |
 
 补丁基于 picotron（Apache-2.0）。
